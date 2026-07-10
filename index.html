@@ -209,6 +209,15 @@
   .task-name { font-size: 13px; font-weight: 500; }
   .task-item.done .task-name { text-decoration: line-through; color: var(--text-muted); }
   .task-detail { font-size: 12px; color: var(--text-dim); margin-top: 1px; }
+  .task-links { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; }
+  .task-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--accent); text-decoration: none;
+    padding: 3px 8px; border-radius: var(--radius-sm);
+    background: var(--accent-dim); border: 1px solid var(--accent-border);
+    width: fit-content; transition: all 0.15s;
+  }
+  .task-link:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
   .task-tag {
     font-size: 11px; padding: 1px 8px; border-radius: 999px;
     font-family: var(--mono); flex-shrink: 0; margin-top: 2px;
@@ -600,7 +609,11 @@ const PHASES = [
     color: 'c-purple',
     note: "As an experienced pro, don't start reading from page 1. Map your existing knowledge to the 8 domains first — you'll study 40% less by skipping what you already know deeply.",
     tasks: [
-      { id: 't1', name: 'Complete a domain baseline quiz', detail: '100 Qs across all 8 domains — score by domain to find your gaps', tag: 'assess', tagColor: 'c-purple' },
+      { id: 't1', name: 'Complete a domain baseline quiz', detail: '100 Qs across all 8 domains — score by domain to find your gaps. Use one of these free options:', tag: 'assess', tagColor: 'c-purple', links: [
+        { label: 'CCCure.org — free, filter by domain', url: 'https://cccure.education' },
+        { label: 'Learnzapp CISSP practice (free tier)', url: 'https://learnzapp.com/apps/cissp/' },
+        { label: 'Thor Pedersen free quizzes', url: 'https://thorteaches.com/free-cissp-questions/' },
+      ]},
       { id: 't2', name: 'Watch: Kelly Handerhan — "Why you will pass"', detail: 'Free YouTube video — critical mindset shift even for experienced practitioners', tag: 'watch', tagColor: 'c-teal' },
       { id: 't3', name: 'Read: Official (ISC)² Study Guide — intro + domain outlines', detail: 'Skim only. Understand scope of each domain before committing to a study order.', tag: 'read', tagColor: 'c-blue' },
       { id: 't4', name: 'Identify your 3 weakest domains by score', detail: 'Write them down — these get 3–4 weeks each in Phase 3, not one', tag: 'plan', tagColor: 'c-amber' },
@@ -786,11 +799,15 @@ function renderPhases() {
 
 function renderTask(t) {
   const done = getChecked(t.id);
+  const linksHtml = t.links ? `<div class="task-links">${t.links.map(l =>
+    `<a class="task-link" href="${l.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗ ${l.label}</a>`
+  ).join('')}</div>` : '';
   return `<div class="task-item ${done ? 'done' : ''}" id="task-${t.id}" data-task="${t.id}">
     <div class="task-check">${done ? '✓' : ''}</div>
     <div class="task-body">
       <div class="task-name">${t.name}</div>
       <div class="task-detail">${t.detail}</div>
+      ${linksHtml}
     </div>
     <div class="task-tag ${t.tagColor}">${t.tag}</div>
   </div>`;
